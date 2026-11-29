@@ -1,9 +1,9 @@
 (() => {
   'use strict';
 
-  const EMAIL = 'hello@jelajahnusa.id';
+  const emailTujuan = 'hello@jelajahnusa.id';
 
-  const packages = [
+  const daftarPaket = [
     {
       id: 'bali',
       name: 'Bali Escape',
@@ -50,211 +50,211 @@
     }
   ];
 
-  const $ = (selector) => document.querySelector(selector);
-  const bs = window.bootstrap;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const iconNames = {
+  const ambil = (selector) => document.querySelector(selector);
+  const bootstrap = window.bootstrap;
+  const kurangiAnimasi = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const namaIkon = {
     pin: ['fa-solid', 'fa-location-dot'],
     clock: ['fa-regular', 'fa-clock'],
     tag: ['fa-solid', 'fa-tag'],
     close: ['fa-solid', 'fa-xmark']
   };
-  const icon = (id) => `<i class="icon ${iconNames[id].join(' ')}" aria-hidden="true"></i>`;
-  const makeIcon = (id) => {
+  const ikon = (id) => `<i class="icon ${namaIkon[id].join(' ')}" aria-hidden="true"></i>`;
+  const buatIkon = (id) => {
     const element = document.createElement('i');
-    element.className = `icon ${iconNames[id].join(' ')}`;
+    element.className = `icon ${namaIkon[id].join(' ')}`;
     element.setAttribute('aria-hidden', 'true');
     return element;
   };
-  const rupiah = (item) => Number(item.price.replace(/\D/g, ''));
-  const mailLink = `<a href="mailto:${EMAIL}">${EMAIL}</a>`;
+  const angkaRupiah = (paket) => Number(paket.price.replace(/\D/g, ''));
+  const tautanEmail = `<a href="mailto:${emailTujuan}">${emailTujuan}</a>`;
   /* Paket: memuat / kosong / galat */
-  const list = $('#listPaket');
-  const status = $('#statusPaket');
+  const daftarPaketEl = ambil('#listPaket');
+  const statusPaketEl = ambil('#statusPaket');
 
-  function showState(html, isError = false) {
-    list.hidden = true;
-    status.hidden = false;
-    status.className = isError ? 'status text-body' : 'status';
-    status.innerHTML = html;
+  function tampilkanStatus(html, isError = false) {
+    daftarPaketEl.hidden = true;
+    statusPaketEl.hidden = false;
+    statusPaketEl.className = isError ? 'status text-body' : 'status';
+    statusPaketEl.innerHTML = html;
   }
 
-  function renderPackages(items) {
-    if (!items.length) {
-      showState(`Belum ada paket yang tersedia. Hubungi kami di ${mailLink} untuk rencana perjalanan khusus.`);
+  function tampilkanPaket(daftarPaket) {
+    if (!daftarPaket.length) {
+      tampilkanStatus(`Belum ada paket yang tersedia. Hubungi kami di ${tautanEmail} untuk rencana perjalanan khusus.`);
 
       return;
     }
 
-    list.innerHTML = items.map((item) => `
-      <li class="ticket">
-        <img class="ticket-photo" src="${item.image}" alt="${item.alt}" loading="lazy" width="520" height="390">
-        <div class="ticket-body">
-          <h3>${item.name}</h3>
-          <p class="ticket-meta"><span>${icon('pin')}${item.destination}</span><span>${icon('clock')}${item.duration}</span></p>
-          <p class="ticket-highlight">${item.highlight}</p>
+    daftarPaketEl.innerHTML = daftarPaket.map((paket) => `
+      <li class="kartu-paket">
+        <img class="foto-paket" src="${paket.image}" alt="${paket.alt}" loading="lazy" width="520" height="390">
+        <div class="isi-paket">
+          <h3>${paket.name}</h3>
+          <p class="info-paket"><span>${ikon('pin')}${paket.destination}</span><span>${ikon('clock')}${paket.duration}</span></p>
+          <p class="unggulan-paket">${paket.highlight}</p>
         </div>
-        <div class="ticket-stub">
-          <p class="ticket-price"><small>Harga per orang</small><strong>${item.price}</strong></p>
-          <button class="btn btn-garis" type="button" data-booking-package="${item.id}">Pesan paket</button>
+        <div class="area-harga">
+          <p class="harga-paket"><small>Harga per orang</small><strong>${paket.price}</strong></p>
+          <button class="btn btn-garis" type="button" data-booking-package="${paket.id}">Pesan paket</button>
         </div>
       </li>`).join('');
-    status.hidden = true;
-    list.hidden = false;
+    statusPaketEl.hidden = true;
+    daftarPaketEl.hidden = false;
 
     // Harga hero dihitung dari data yang sama
-    const cheapest = items.reduce((min, item) => (rupiah(item) < rupiah(min) ? item : min));
-    const hargaMulai = $('#hargaMulai');
+    const paketTermurah = daftarPaket.reduce((min, paket) => (angkaRupiah(paket) < angkaRupiah(min) ? paket : min));
+    const hargaMulai = ambil('#hargaMulai');
 
-    hargaMulai.innerHTML = `Paket mulai dari <strong>${cheapest.price}</strong> per orang.`;
+    hargaMulai.innerHTML = `Paket mulai dari <strong>${paketTermurah.price}</strong> per orang.`;
     hargaMulai.hidden = false;
   }
 
   try {
-    renderPackages(packages);
+    tampilkanPaket(daftarPaket);
   } catch (error) {
     console.error(error);
-    showState(`Daftar paket belum bisa ditampilkan. Muat ulang halaman atau hubungi ${mailLink}.`, true);
+    tampilkanStatus(`Daftar paket belum bisa ditampilkan. Muat ulang halaman atau hubungi ${tautanEmail}.`, true);
   }
 
   /* Detail paket hanya dibuka dari tombol di Destinasi. */
-  const modalEl = $('#modalDest');
-  const modal = bs && new bs.Modal(modalEl);
-  let selected = null;
+  const modalEl = ambil('#modalDest');
+  const modal = bootstrap && new bootstrap.Modal(modalEl);
+  let paketDipilih = null;
 
-  const keDestinasi = () => $('#destinasi').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
-  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const keDestinasi = () => ambil('#destinasi').scrollIntoView({ behavior: kurangiAnimasi ? 'auto' : 'smooth' });
+  const polaEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   document.addEventListener('click', (event) => {
     const button = event.target.closest('[data-package]');
 
     if (!button) return;
 
-    selected = packages.find((item) => item.id === button.dataset.package);
+    paketDipilih = daftarPaket.find((paket) => paket.id === button.dataset.package);
 
-    if (!selected) return;
+    if (!paketDipilih) return;
 
-    $('#fotoDest').src = selected.image;
-    $('#fotoDest').alt = selected.alt;
-    $('#lokasiDest').textContent = selected.destination;
-    $('#judulDest').textContent = selected.name;
-    $('#durasiDest').textContent = selected.duration;
-    $('#hargaDest').textContent = selected.price;
-    $('#infoDest').textContent = selected.description;
+    ambil('#fotoDest').src = paketDipilih.image;
+    ambil('#fotoDest').alt = paketDipilih.alt;
+    ambil('#lokasiDest').textContent = paketDipilih.destination;
+    ambil('#judulDest').textContent = paketDipilih.name;
+    ambil('#durasiDest').textContent = paketDipilih.duration;
+    ambil('#hargaDest').textContent = paketDipilih.price;
+    ambil('#infoDest').textContent = paketDipilih.description;
 
     if (modal) modal.show();
     else keDestinasi();
   });
 
-  const modalPesanEl = $('#modalPesan');
-  const modalPesan = bs && new bs.Modal(modalPesanEl);
-  const formKontak = $('#formKontak');
-  const formPesan = $('#formPesan');
-  const bookSelect = $('#pilihPaket');
-  const namaPesan = $('#namaPesan');
-  const people = $('#jmlOrang');
-  const kurangOrang = $('#kurangOrang');
-  const tambahOrang = $('#tambahOrang');
-  const departure = $('#tglBerangkat');
-  const summary = $('#ringkasPaket');
-  const hasilPesan = $('#hasilPesan');
-  const minPeople = Number(people.min);
-  const maxPeople = Number(people.max);
+  const modalPesanEl = ambil('#modalPesan');
+  const modalPesan = bootstrap && new bootstrap.Modal(modalPesanEl);
+  const formKontak = ambil('#formKontak');
+  const formPesan = ambil('#formPesan');
+  const pilihPaket = ambil('#pilihPaket');
+  const namaPesan = ambil('#namaPesan');
+  const jmlOrang = ambil('#jmlOrang');
+  const kurangOrang = ambil('#kurangOrang');
+  const tambahOrang = ambil('#tambahOrang');
+  const tglBerangkat = ambil('#tglBerangkat');
+  const ringkasanPaket = ambil('#ringkasPaket');
+  const hasilPesan = ambil('#hasilPesan');
+  const minOrang = Number(jmlOrang.min);
+  const maxOrang = Number(jmlOrang.max);
 
-  const localDateString = (date = new Date()) => {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
+  const formatTanggal = (tanggal = new Date()) => {
+    const year = tanggal.getFullYear();
+    const month = String(tanggal.getMonth() + 1).padStart(2, '0');
+    const day = String(tanggal.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
   };
 
-  const departureValid = () => departure.value !== '' && departure.value >= localDateString();
+  const cekTanggalBerangkat = () => tglBerangkat.value !== '' && tglBerangkat.value >= formatTanggal();
 
-  departure.min = localDateString();
-  departure.addEventListener('input', () => {
-    const valid = departureValid();
-    departure.classList.toggle('is-invalid', !valid);
-    departure.setAttribute('aria-invalid', String(!valid));
+  tglBerangkat.min = formatTanggal();
+  tglBerangkat.addEventListener('input', () => {
+    const valid = cekTanggalBerangkat();
+    tglBerangkat.classList.toggle('is-invalid', !valid);
+    tglBerangkat.setAttribute('aria-invalid', String(!valid));
   });
 
-  $('#errOrang').textContent = `Jumlah orang harus bilangan bulat antara ${minPeople} dan ${maxPeople}.`;
+  ambil('#errOrang').textContent = `Jumlah orang harus bilangan bulat antara ${minOrang} dan ${maxOrang}.`;
 
-  packages.forEach((item) => bookSelect.append(new Option(item.name, item.name)));
+  daftarPaket.forEach((paket) => pilihPaket.append(new Option(paket.name, paket.name)));
 
-  const peopleCount = () => Number(people.value);
-  const peopleValid = () => people.value.trim() !== '' && Number.isInteger(peopleCount()) && peopleCount() >= minPeople && peopleCount() <= maxPeople;
-  const formatRupiah = (value) => `Rp${value.toLocaleString('id-ID')}`;
+  const hitungOrang = () => Number(jmlOrang.value);
+  const jumlahValid = () => jmlOrang.value.trim() !== '' && Number.isInteger(hitungOrang()) && hitungOrang() >= minOrang && hitungOrang() <= maxOrang;
+  const formatUang = (value) => `Rp${value.toLocaleString('id-ID')}`;
 
-  function updateBooking() {
-    const item = packages.find((pkg) => pkg.name === bookSelect.value);
+  function perbaruiPesanan() {
+    const paket = daftarPaket.find((pkg) => pkg.name === pilihPaket.value);
 
-    kurangOrang.disabled = !(peopleCount() > minPeople);
-    tambahOrang.disabled = !(peopleCount() < maxPeople);
-    people.classList.toggle('is-invalid', !peopleValid());
-    people.setAttribute('aria-invalid', String(!peopleValid()));
-    people.setAttribute('aria-describedby', 'errOrang');
-    summary.hidden = !item;
+    kurangOrang.disabled = !(hitungOrang() > minOrang);
+    tambahOrang.disabled = !(hitungOrang() < maxOrang);
+    jmlOrang.classList.toggle('is-invalid', !jumlahValid());
+    jmlOrang.setAttribute('aria-invalid', String(!jumlahValid()));
+    jmlOrang.setAttribute('aria-describedby', 'errOrang');
+    ringkasanPaket.hidden = !paket;
 
-    if (!item) return;
+    if (!paket) return;
 
-    summary.replaceChildren();
-    const duration = document.createElement('span');
-    duration.append(makeIcon('clock'), item.duration);
-    const price = document.createElement('span');
-    price.append(makeIcon('tag'), `${item.price} per orang`);
-    summary.append(duration, price);
+    ringkasanPaket.replaceChildren();
+    const durasiPaket = document.createElement('span');
+    durasiPaket.append(buatIkon('clock'), paket.duration);
+    const hargaPaket = document.createElement('span');
+    hargaPaket.append(buatIkon('tag'), `${paket.price} per orang`);
+    ringkasanPaket.append(durasiPaket, hargaPaket);
 
-    if (peopleValid()) {
+    if (jumlahValid()) {
       const total = document.createElement('span');
       total.className = 'total-paket';
       const totalPrice = document.createElement('strong');
-      totalPrice.textContent = formatRupiah(rupiah(item) * peopleCount());
-      total.append(`Perkiraan total (${peopleCount()} orang): `, totalPrice);
-      summary.append(total);
+      totalPrice.textContent = formatUang(angkaRupiah(paket) * hitungOrang());
+      total.append(`Perkiraan total (${hitungOrang()} orang): `, totalPrice);
+      ringkasanPaket.append(total);
     }
   }
 
-  [bookSelect, people].forEach((field) => field.addEventListener('input', updateBooking));
+  [pilihPaket, jmlOrang].forEach((kolom) => kolom.addEventListener('input', perbaruiPesanan));
   namaPesan.addEventListener('input', () => {
     if (namaPesan.value.trim().length < 3) return;
     namaPesan.classList.remove('is-invalid');
     namaPesan.setAttribute('aria-invalid', 'false');
   });
-  bookSelect.addEventListener('change', () => {
-    if (!packages.some((item) => item.name === bookSelect.value)) return;
-    bookSelect.classList.remove('is-invalid');
-    bookSelect.setAttribute('aria-invalid', 'false');
+  pilihPaket.addEventListener('change', () => {
+    if (!daftarPaket.some((paket) => paket.name === pilihPaket.value)) return;
+    pilihPaket.classList.remove('is-invalid');
+    pilihPaket.setAttribute('aria-invalid', 'false');
   });
   formPesan.addEventListener('reset', () => setTimeout(() => {
-    departure.min = localDateString();
+    tglBerangkat.min = formatTanggal();
     formPesan.hidden = false;
     hasilPesan.hidden = true;
     hasilPesan.replaceChildren();
-    [bookSelect, namaPesan, people, departure].forEach((field) => {
-      field.classList.remove('is-invalid');
-      field.removeAttribute('aria-invalid');
+    [pilihPaket, namaPesan, jmlOrang, tglBerangkat].forEach((kolom) => {
+      kolom.classList.remove('is-invalid');
+      kolom.removeAttribute('aria-invalid');
     });
-    updateBooking();
+    perbaruiPesanan();
   }));
 
   document.querySelectorAll('.atur-orang [data-step]').forEach((button) => button.addEventListener('click', () => {
-    const next = (peopleValid() ? peopleCount() : minPeople) + Number(button.dataset.step);
+    const next = (jumlahValid() ? hitungOrang() : minOrang) + Number(button.dataset.step);
 
-    people.value = Math.min(maxPeople, Math.max(minPeople, next));
-    people.dispatchEvent(new Event('input', { bubbles: true }));
+    jmlOrang.value = Math.min(maxOrang, Math.max(minOrang, next));
+    jmlOrang.dispatchEvent(new Event('input', { bubbles: true }));
   }));
 
-  updateBooking();
+  perbaruiPesanan();
 
-  function openBooking(choice = null) {
+  function bukaPemesanan(choice = null) {
     formPesan.reset();
-    if (choice) bookSelect.value = choice.name;
-    bookSelect.classList.remove('is-invalid');
-    bookSelect.setAttribute('aria-invalid', 'false');
-    updateBooking();
+    if (choice) pilihPaket.value = choice.name;
+    pilihPaket.classList.remove('is-invalid');
+    pilihPaket.setAttribute('aria-invalid', 'false');
+    perbaruiPesanan();
     modalPesan?.show();
-    const firstField = choice ? namaPesan : bookSelect;
-    setTimeout(() => firstField.focus({ preventScroll: true }), calm ? 0 : 450);
+    const firstField = choice ? namaPesan : pilihPaket;
+    setTimeout(() => firstField.focus({ preventScroll: true }), kurangiAnimasi ? 0 : 450);
   }
 
   document.addEventListener('click', (event) => {
@@ -262,49 +262,49 @@
     if (!button) return;
 
     const choice = button.dataset.bookingPackage
-      ? packages.find((item) => item.id === button.dataset.bookingPackage)
+      ? daftarPaket.find((paket) => paket.id === button.dataset.bookingPackage)
       : null;
-    openBooking(choice);
+    bukaPemesanan(choice);
   });
 
-  $('#pesanDest').addEventListener('click', () => {
-    if (!selected) return;
+  ambil('#pesanDest').addEventListener('click', () => {
+    if (!paketDipilih) return;
 
-    const choice = selected;
+    const choice = paketDipilih;
 
     if (modal) {
       // Bootstrap hanya menampilkan satu modal; tunggu detail tertutup sebelum membuka form.
-      modalEl.addEventListener('hidden.bs.modal', () => openBooking(choice), { once: true });
+      modalEl.addEventListener('hidden.bootstrap.modal', () => bukaPemesanan(choice), { once: true });
       modal.hide();
     } else {
-      openBooking(choice);
+      bukaPemesanan(choice);
     }
   });
 
-  const kolomKontak = ['name', 'email', 'subject', 'message'].map((id) => $(`#${id}`));
+  const kolomKontak = ['name', 'email', 'subject', 'message'].map((id) => ambil(`#${id}`));
 
-  function contactFieldValid(field) {
-    const text = field.value.trim();
+  function cekKolomKontak(kolom) {
+    const text = kolom.value.trim();
 
-    return field.type === 'email' ? EMAIL_RE.test(text) : text !== '';
+    return kolom.type === 'email' ? polaEmail.test(text) : text !== '';
   }
 
-  kolomKontak.forEach((field) => field.addEventListener('input', () => {
-    field.classList.remove('is-invalid');
-    field.setAttribute('aria-invalid', 'false');
-    $('#statusKontak').hidden = true;
+  kolomKontak.forEach((kolom) => kolom.addEventListener('input', () => {
+    kolom.classList.remove('is-invalid');
+    kolom.setAttribute('aria-invalid', 'false');
+    ambil('#statusKontak').hidden = true;
   }));
 
   formKontak.addEventListener('submit', (event) => {
     event.preventDefault();
 
-    const invalid = kolomKontak.filter((field) => !contactFieldValid(field));
+    const invalid = kolomKontak.filter((kolom) => !cekKolomKontak(kolom));
 
-    kolomKontak.forEach((field) => {
-      const bad = invalid.includes(field);
+    kolomKontak.forEach((kolom) => {
+      const bad = invalid.includes(kolom);
 
-      field.classList.toggle('is-invalid', bad);
-      field.setAttribute('aria-invalid', String(bad));
+      kolom.classList.toggle('is-invalid', bad);
+      kolom.setAttribute('aria-invalid', String(bad));
     });
 
     if (invalid.length) {
@@ -313,93 +313,93 @@
       return;
     }
 
-    $('#statusKontak').textContent = 'Terima kasih, pesanmu sudah terkirim, tunggu tim kami membalas melalui email yaaa.';
-    $('#statusKontak').hidden = false;
+    ambil('#statusKontak').textContent = 'Terima kasih, pesanmu sudah terkirim, tunggu tim kami membalas melalui email yaaa.';
+    ambil('#statusKontak').hidden = false;
     formKontak.reset();
   });
 
   formPesan.addEventListener('submit', (event) => {
     event.preventDefault();
 
-    const validName = namaPesan.value.trim().length >= 3;
-    const validPackage = packages.some((item) => item.name === bookSelect.value);
-    const validPeople = peopleValid();
-    const validDeparture = departureValid();
-    const fields = [
-      [namaPesan, validName],
-      [bookSelect, validPackage],
-      [people, validPeople],
-      [departure, validDeparture]
+    const namaValid = namaPesan.value.trim().length >= 3;
+    const paketValid = daftarPaket.some((paket) => paket.name === pilihPaket.value);
+    const orangValid = jumlahValid();
+    const tanggalValid = cekTanggalBerangkat();
+    const daftarKolom = [
+      [namaPesan, namaValid],
+      [pilihPaket, paketValid],
+      [jmlOrang, orangValid],
+      [tglBerangkat, tanggalValid]
     ];
 
-    fields.forEach(([field, valid]) => {
-      field.classList.toggle('is-invalid', !valid);
-      field.setAttribute('aria-invalid', String(!valid));
+    daftarKolom.forEach(([kolom, valid]) => {
+      kolom.classList.toggle('is-invalid', !valid);
+      kolom.setAttribute('aria-invalid', String(!valid));
     });
 
-    const firstInvalid = fields.find(([, valid]) => !valid)?.[0];
-    if (firstInvalid) {
-      firstInvalid.focus();
+    const kolomSalahPertama = daftarKolom.find(([, valid]) => !valid)?.[0];
+    if (kolomSalahPertama) {
+      kolomSalahPertama.focus();
 
       return;
     }
 
-    const item = packages.find((pkg) => pkg.name === bookSelect.value);
-    const date = new Date(`${departure.value}T00:00:00`);
-    const invoiceHeader = document.createElement('div');
-    invoiceHeader.className = 'hasil-kepala';
-    const invoiceTitle = document.createElement('h3');
-    invoiceTitle.id = 'judulHasil';
-    invoiceTitle.textContent = 'Ringkasan pemesanan';
-    const invoiceStatus = document.createElement('span');
-    invoiceStatus.className = 'hasil-status';
-    invoiceStatus.textContent = 'Ringkasan saja';
-    invoiceHeader.append(invoiceTitle, invoiceStatus);
+    const paket = daftarPaket.find((pkg) => pkg.name === pilihPaket.value);
+    const tanggal = new Date(`${tglBerangkat.value}T00:00:00`);
+    const kepalaHasil = document.createElement('div');
+    kepalaHasil.className = 'hasil-kepala';
+    const judulHasil = document.createElement('h3');
+    judulHasil.id = 'judulHasil';
+    judulHasil.textContent = 'Ringkasan pemesanan';
+    const statusHasil = document.createElement('span');
+    statusHasil.className = 'hasil-status';
+    statusHasil.textContent = 'Ringkasan saja';
+    kepalaHasil.append(judulHasil, statusHasil);
 
-    const invoiceMessage = document.createElement('p');
-    invoiceMessage.className = 'hasil-catatan';
-    invoiceMessage.textContent = 'Data ini hanya ditampilkan di halaman dan tidak dikirim atau disimpan.';
+    const catatanHasil = document.createElement('p');
+    catatanHasil.className = 'hasil-catatan';
+    catatanHasil.textContent = 'Data ini hanya ditampilkan di halaman dan tidak dikirim atau disimpan.';
 
-    const invoiceSummary = document.createElement('div');
-    invoiceSummary.className = 'hasil-ringkas';
-    const customer = document.createElement('strong');
-    customer.textContent = namaPesan.value.trim();
-    const packageName = document.createElement('strong');
-    packageName.textContent = item.name;
-    const departureDate = document.createElement('strong');
-    departureDate.textContent = date.toLocaleDateString('id-ID', {
+    const ringkasanHasil = document.createElement('div');
+    ringkasanHasil.className = 'hasil-ringkas';
+    const namaPemesan = document.createElement('strong');
+    namaPemesan.textContent = namaPesan.value.trim();
+    const namaPaket = document.createElement('strong');
+    namaPaket.textContent = paket.name;
+    const tanggalBerangkat = document.createElement('strong');
+    tanggalBerangkat.textContent = tanggal.toLocaleDateString('id-ID', {
       day: 'numeric', month: 'long', year: 'numeric'
     });
-    invoiceSummary.append('Atas nama ', customer, ' memesan ', packageName, ', berangkat tanggal ', departureDate, '.');
+    ringkasanHasil.append('Atas nama ', namaPemesan, ' memesan ', namaPaket, ', berangkat tanggal ', tanggalBerangkat, '.');
 
-    const rows = document.createElement('dl');
-    rows.className = 'hasil-rincian';
-    const rowData = [
-      ['Durasi', item.duration],
-      ['Jumlah peserta', `${peopleCount()} orang`],
-      ['Harga per orang', item.price]
+    const rincianPesanan = document.createElement('dl');
+    rincianPesanan.className = 'hasil-rincian';
+    const dataRincian = [
+      ['Durasi', paket.duration],
+      ['Jumlah peserta', `${hitungOrang()} orang`],
+      ['Harga per orang', paket.price]
     ];
-    rowData.forEach(([labelText, valueText]) => {
-      const row = document.createElement('div');
+    dataRincian.forEach(([teksLabel, teksIsi]) => {
+      const baris = document.createElement('div');
       const label = document.createElement('dt');
-      label.textContent = labelText;
-      const value = document.createElement('dd');
-      value.textContent = valueText;
-      row.append(label, value);
-      rows.append(row);
+      label.textContent = teksLabel;
+      const isi = document.createElement('dd');
+      isi.textContent = teksIsi;
+      baris.append(label, isi);
+      rincianPesanan.append(baris);
     });
 
     const total = document.createElement('div');
     total.className = 'hasil-total';
-    const totalLabel = document.createElement('span');
-    totalLabel.textContent = 'Perkiraan total';
-    const totalValue = document.createElement('strong');
-    totalValue.textContent = formatRupiah(rupiah(item) * peopleCount());
-    total.append(totalLabel, totalValue);
+    const labelTotal = document.createElement('span');
+    labelTotal.textContent = 'Perkiraan total';
+    const nilaiTotal = document.createElement('strong');
+    nilaiTotal.textContent = formatUang(angkaRupiah(paket) * hitungOrang());
+    total.append(labelTotal, nilaiTotal);
 
-    const again = document.createElement('button');
-    Object.assign(again, { type: 'button', className: 'btn btn-garis w-100 mt-3', id: 'pesanUlang', textContent: 'Booking Lagi' });
-    hasilPesan.replaceChildren(invoiceHeader, invoiceMessage, invoiceSummary, rows, total, again);
+    const tombolUlang = document.createElement('button');
+    Object.assign(tombolUlang, { type: 'button', className: 'btn btn-garis w-100 mt-3', id: 'pesanUlang', textContent: 'Booking Lagi' });
+    hasilPesan.replaceChildren(kepalaHasil, catatanHasil, ringkasanHasil, rincianPesanan, total, tombolUlang);
     formPesan.hidden = true;
     hasilPesan.hidden = false;
   });
@@ -423,11 +423,11 @@
     document.querySelectorAll('main > section[id]').forEach((section) => spy.observe(section));
   }
 
-  const header = $('.header-situs');
+  const header = ambil('.header-situs');
   let scrolled = false;
   let queued = false;
 
-  const syncHeader = () => {
+  const aturHeader = () => {
     queued = false;
 
     const y = window.scrollY;
@@ -442,27 +442,50 @@
     if (queued) return;
 
     queued = true;
-    requestAnimationFrame(syncHeader);
+    requestAnimationFrame(aturHeader);
   }, { passive: true });
-  syncHeader();
+  aturHeader();
 
-  const wa = $('.wa');
-  const phone = matchMedia('(max-width: 767.98px)');
+  const wa = ambil('.wa');
+  const ponsel = matchMedia('(max-width: 767.98px)');
+  let waPositionQueued = false;
+
+  // Safari's bottom toolbar shrinks the visible viewport while scrolling.
+  const aturPosisiWa = () => {
+    if (!wa || waPositionQueued) return;
+
+    waPositionQueued = true;
+    requestAnimationFrame(() => {
+      waPositionQueued = false;
+      const view = window.visualViewport;
+      const covered = ponsel.matches && view
+        ? Math.max(0, window.innerHeight - view.height - view.offsetTop)
+        : 0;
+
+      wa.style.setProperty('--wa-browser-gap', `${Math.min(covered, 160)}px`);
+    });
+  };
+
+  aturPosisiWa();
+  window.addEventListener('resize', aturPosisiWa);
+  window.visualViewport?.addEventListener('resize', aturPosisiWa);
+  window.visualViewport?.addEventListener('scroll', aturPosisiWa);
+  ponsel.addEventListener('change', aturPosisiWa);
 
   if (wa && 'IntersectionObserver' in window) {
-    let heroButtonsVisible = false;
-    const tuck = () => wa.classList.toggle('is-tucked', phone.matches && heroButtonsVisible);
+    let tombolHeroTerlihat = false;
+    const sembunyikanWa = () => wa.classList.toggle('is-tucked', ponsel.matches && tombolHeroTerlihat);
 
     new IntersectionObserver(([entry]) => {
-      heroButtonsVisible = entry.isIntersecting;
-      tuck();
-    }).observe($('.aksi-hero'));
-    phone.addEventListener('change', tuck);
+      tombolHeroTerlihat = entry.isIntersecting;
+      sembunyikanWa();
+    }).observe(ambil('.aksi-hero'));
+    ponsel.addEventListener('change', sembunyikanWa);
   }
 
   document.querySelectorAll('#navUtama a').forEach((link) => link.addEventListener('click', () => {
-    const nav = $('#navUtama');
+    const nav = ambil('#navUtama');
 
-    if (nav.classList.contains('show')) bs?.Collapse.getOrCreateInstance(nav).hide();
+    if (nav.classList.contains('show')) bootstrap?.Collapse.getOrCreateInstance(nav).hide();
   }));
 })();

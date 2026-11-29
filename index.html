@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0B2A31">
   <meta name="description" content="Paket perjalanan JelajahNusa ke Bali, Gunung Bromo, Raja Ampat, dan Labuan Bajo, sudah termasuk transportasi, penginapan, tiket masuk, dan pemandu lokal.">
   <title>JelajahNusa: Liburan Mahal dengan Harga Murah</title>
@@ -23,7 +23,7 @@
       <div class="collapse navbar-collapse" id="navUtama">
         <ul class="navbar-nav ms-auto align-items-xl-center gap-xl-2" id="menuNav">
           <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
-          <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="#tentang">About</a></li>
           <li class="nav-item"><a class="nav-link" href="#destinasi">Destinations</a></li>
           <li class="nav-item"><a class="nav-link" href="#paket">Packages</a></li>
           <li class="nav-item"><a class="nav-link" href="#kontak">Contact</a></li>
@@ -55,7 +55,7 @@
       </div>
     </section>
 
-    <section class="about jarak-bagian" id="about">
+    <section class="tentang-area jarak-bagian" id="tentang">
       <div class="container">
         <div class="grid-tentang">
           <figure class="foto-tentang">
@@ -68,11 +68,11 @@
             <p class="teks-bagian">JelajahNusa hadir untuk membantu wisatawan menjelajahi keindahan Indonesia melalui perjalanan yang nyaman, terencana, dan berkesan. Kami percaya setiap perjalanan memiliki cerita yang layak dikenang.</p>
             <a href="#destinasi" class="link-teks">Lihat destinasi kami</a>
 
-            <ul class="values" aria-label="Yang kami tawarkan">
-              <li class="value-item"><i class="icon fa-solid fa-map" aria-hidden="true"></i><div><strong>Paket terkurasi</strong><span>Pengalaman pilihan untukmu</span></div></li>
-              <li class="value-item"><i class="icon fa-solid fa-compass" aria-hidden="true"></i><div><strong>Pemandu berpengalaman</strong><span>Kenali semua yang ada</span></div></li>
-              <li class="value-item"><i class="icon fa-solid fa-tag" aria-hidden="true"></i><div><strong>Harga transparan</strong><span>Tanpa pungutan tambahan</span></div></li>
-              <li class="value-item"><i class="icon fa-solid fa-comments" aria-hidden="true"></i><div><strong>Dukungan pelanggan</strong><span>Kami siap menemanimu</span></div></li>
+            <ul class="nilai-list" aria-label="Yang kami tawarkan">
+              <li class="nilai-item"><i class="icon fa-solid fa-map" aria-hidden="true"></i><div><strong>Paket terkurasi</strong><span>Pengalaman pilihan untukmu</span></div></li>
+              <li class="nilai-item"><i class="icon fa-solid fa-compass" aria-hidden="true"></i><div><strong>Pemandu berpengalaman</strong><span>Kenali semua yang ada</span></div></li>
+              <li class="nilai-item"><i class="icon fa-solid fa-tag" aria-hidden="true"></i><div><strong>Harga transparan</strong><span>Tanpa pungutan tambahan</span></div></li>
+              <li class="nilai-item"><i class="icon fa-solid fa-comments" aria-hidden="true"></i><div><strong>Dukungan pelanggan</strong><span>Kami siap menemanimu</span></div></li>
             </ul>
           </div>
         </div>
@@ -148,13 +148,6 @@
         <p class="status" id="statusPaket" role="status" aria-live="polite">Memuat paket perjalanan...</p>
         <ul class="list-paket" id="listPaket" hidden></ul>
         <noscript><p class="status">Daftar paket membutuhkan JavaScript. Hubungi kami di hello@jelajahnusa.id untuk daftar harga.</p></noscript>
-        <div class="ajakan-pesan">
-          <div>
-            <p class="label-kecil">Siap berangkat?</p>
-            <h3>Pilih tanggal, kami bantu siapkan perjalananmu.</h3>
-          </div>
-          <button class="btn btn-utama" type="button" data-booking-open><i class="icon fa-solid fa-arrow-right" aria-hidden="true"></i>Mulai pemesanan</button>
-        </div>
       </div>
     </section>
 
@@ -203,23 +196,23 @@
                     <div class="row g-3">
                       <div class="col-md-6">
                         <label for="name" class="form-label">Nama Lengkap</label>
-                        <input class="form-control" id="name" name="name" autocomplete="name" placeholder="Nama kamu" required aria-describedby="nameErr">
-                        <div class="invalid-feedback" id="nameErr">Nama wajib diisi.</div>
+                        <input class="form-control" id="name" name="name" autocomplete="name" placeholder="Nama kamu" required aria-describedby="errNamaKontak">
+                        <div class="invalid-feedback" id="errNamaKontak">Nama wajib diisi.</div>
                       </div>
                       <div class="col-md-6">
                         <label for="email" class="form-label">Email</label>
-                        <input class="form-control" id="email" name="email" type="email" autocomplete="email" placeholder="nama@email.com" required aria-describedby="emailErr">
-                        <div class="invalid-feedback" id="emailErr">Masukkan alamat email yang valid.</div>
+                        <input class="form-control" id="email" name="email" type="email" autocomplete="email" placeholder="nama@email.com" required aria-describedby="errEmail">
+                        <div class="invalid-feedback" id="errEmail">Masukkan alamat email yang valid.</div>
                       </div>
                       <div class="col-12">
                         <label for="subject" class="form-label">Subjek</label>
-                        <input class="form-control" id="subject" name="subject" placeholder="Apa yang ingin kamu rencanakan?" required aria-describedby="subjectErr">
-                        <div class="invalid-feedback" id="subjectErr">Subjek wajib diisi.</div>
+                        <input class="form-control" id="subject" name="subject" placeholder="Apa yang ingin kamu rencanakan?" required aria-describedby="errSubjek">
+                        <div class="invalid-feedback" id="errSubjek">Subjek wajib diisi.</div>
                       </div>
                       <div class="col-12">
                         <label for="message" class="form-label">Pesan</label>
-                        <textarea class="form-control" id="message" name="message" rows="4" placeholder="Ceritakan rencana perjalananmu" required aria-describedby="messageErr"></textarea>
-                        <div class="invalid-feedback" id="messageErr">Pesan wajib diisi.</div>
+                        <textarea class="form-control" id="message" name="message" rows="4" placeholder="Ceritakan rencana perjalananmu" required aria-describedby="errPesanKontak"></textarea>
+                        <div class="invalid-feedback" id="errPesanKontak">Pesan wajib diisi.</div>
                       </div>
                       <div class="col-12">
                         <button type="submit" class="btn btn-utama" id="kirimKontak">Kirim Pesan</button>
@@ -329,7 +322,7 @@
       <div class="modal-content modal-dest">
         <button type="button" class="btn-tutup" data-bs-dismiss="modal" aria-label="Tutup detail paket"><i class="icon fa-solid fa-xmark" aria-hidden="true"></i></button>
         <div class="row g-0">
-          <div class="col-md-5 modal-media"><img id="fotoDest" class="modal-image" alt=""></div>
+          <div class="col-md-5 media-dest"><img id="fotoDest" class="foto-modal" alt=""></div>
           <div class="col-md-7 modal-body">
             <p class="label-kecil" id="lokasiDest"></p>
             <h2 id="judulDest" class="modal-title"></h2>
@@ -342,8 +335,8 @@
               <li><i class="icon fa-solid fa-check" aria-hidden="true"></i>Tiket masuk destinasi</li>
               <li><i class="icon fa-solid fa-check" aria-hidden="true"></i>Pemandu lokal berpengalaman</li>
             </ul>
-            <div class="modal-stub">
-              <p class="modal-price"><strong id="hargaDest"></strong><small>per orang</small></p>
+            <div class="area-harga-modal">
+              <p class="harga-modal"><strong id="hargaDest"></strong><small>per orang</small></p>
               <div class="aksi-modal">
                 <button class="btn btn-utama" type="button" id="pesanDest">Pesan Paket</button>
                 <button class="btn btn-garis" type="button" data-bs-dismiss="modal">Tutup</button>
