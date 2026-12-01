@@ -1159,6 +1159,20 @@ h1 em {
   position: relative;
 
 }
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  .modal-dialog:has(.modal-dest) {
+    max-width: min(94vw, 960px);
+  }
+  .modal-dest .media-dest {
+    flex: 0 0 42%;
+    max-width: 42%;
+  }
+  .modal-dest .modal-body {
+    flex: 0 0 58%;
+    max-width: 58%;
+    padding: 32px;
+  }
+}
 .foto-modal {
   width: 100%;
   height: 100%;
@@ -1291,6 +1305,11 @@ h1 em {
 .kepala-pesan .label-kecil { margin-bottom: 4px; }
 .modal-pesan .judul-pesan { margin: 0; font-size: 28px; }
 .isi-pesan { padding: 8px 32px 32px; }
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .kartu-paket { --stub: 160px; }
+  .area-harga { align-items: stretch; flex-direction: column; }
+  .area-harga .btn { width: 100%; }
+}
 @media (max-width: 575.98px) {
   .kartu-paket { --stub: 160px; }
   .area-harga { align-items: stretch; flex-direction: column; }
@@ -1398,4 +1417,87 @@ h1 em {
   .hasil-total { flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px 16px; }
   .hasil-total > span { font-size: 14px; }
   .total-paket { font-size: 14px; }
+}
+.galeri-pilih {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.foto-galeri figcaption { z-index: 2; pointer-events: none; }
+.galeri-pilih:focus-visible { outline: 4px solid var(--accent); outline-offset: -4px; }
+.modal-dialog:has(.modal-cerita) { max-width: 760px; }
+.modal-cerita {
+  position: relative;
+  overflow: hidden;
+  border: 0;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 24px 80px rgba(7, 29, 34, .28);
+}
+.modal-cerita .btn-tutup {
+  top: 16px;
+  right: 16px;
+  border-radius: 50%;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, .18);
+}
+.foto-artikel {
+  display: block;
+  width: 100%;
+  height: 320px;
+  object-fit: cover;
+}
+.isi-artikel { padding: 32px 44px 40px; }
+.isi-artikel .label-kecil {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.isi-artikel .label-kecil::before {
+  width: 24px;
+  height: 2px;
+  background: currentColor;
+  content: "";
+}
+.isi-artikel .modal-title {
+  max-width: 16ch;
+  margin: 0 0 20px;
+  font-size: clamp(28px, 4vw, 38px);
+  line-height: 1.12;
+}
+.isi-artikel #teksArtikel {
+  display: grid;
+  gap: 12px;
+  max-width: 62ch;
+  padding-left: 18px;
+  border-left: 2px solid var(--line);
+}
+.isi-artikel #teksArtikel p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.8;
+}
+@media (max-width: 767.98px) {
+  .foto-artikel { height: 240px; }
+  .isi-artikel { padding: 26px 26px 32px; }
+}
+@media (max-width: 575.98px) {
+  .modal-dialog:has(.modal-cerita) { margin: 12px; }
+  .modal-cerita { border-radius: 16px; }
+  .foto-artikel { height: 190px; }
+  .modal-cerita .btn-tutup { top: 10px; right: 10px; }
+  .isi-artikel { padding: 22px 20px 26px; }
+  .isi-artikel #teksArtikel p { font-size: 15px; }
 }

@@ -52,7 +52,8 @@
 
   const ambil = (selector) => document.querySelector(selector);
   const bootstrap = window.bootstrap;
-  const kurangiAnimasi = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mediaGerak = matchMedia('(prefers-reduced-motion: reduce)');
+  const kurangiAnimasi = () => mediaGerak.matches;
   const namaIkon = {
     pin: ['fa-solid', 'fa-location-dot'],
     clock: ['fa-regular', 'fa-clock'],
@@ -117,20 +118,20 @@
     tampilkanStatus(`Daftar paket belum bisa ditampilkan. Muat ulang halaman atau hubungi ${tautanEmail}.`, true);
   }
 
-  /* Detail paket hanya dibuka dari tombol di Destinasi. */
   const modalEl = ambil('#modalDest');
   const modal = bootstrap && new bootstrap.Modal(modalEl);
   let paketDipilih = null;
 
-  const keDestinasi = () => ambil('#destinasi').scrollIntoView({ behavior: kurangiAnimasi ? 'auto' : 'smooth' });
+  const keDestinasi = () => ambil('#destinasi').scrollIntoView({ behavior: kurangiAnimasi() ? 'auto' : 'smooth' });
   const polaEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   document.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-package]');
+    const button = event.target.closest('[data-package], [data-booking-package]');
 
     if (!button) return;
 
-    paketDipilih = daftarPaket.find((paket) => paket.id === button.dataset.package);
+    const kodePaket = button.dataset.package || button.dataset.bookingPackage;
+    paketDipilih = daftarPaket.find((paket) => paket.id === kodePaket);
 
     if (!paketDipilih) return;
 
@@ -139,11 +140,37 @@
     ambil('#lokasiDest').textContent = paketDipilih.destination;
     ambil('#judulDest').textContent = paketDipilih.name;
     ambil('#durasiDest').textContent = paketDipilih.duration;
-    ambil('#hargaDest').textContent = paketDipilih.price;
     ambil('#infoDest').textContent = paketDipilih.description;
 
     if (modal) modal.show();
     else keDestinasi();
+  });
+
+  const artikelGaleri = {
+    barong: ['Bali', 'Pertunjukan Barong', 'Pertunjukan Barong memadukan tari, gamelan, kostum, dan cerita tradisional Bali. Ini salah satu cara menarik untuk mengenal seni pertunjukan setempat.', 'Jadwal dan lokasi pertunjukan dapat berbeda. Periksa informasi terbaru sebelum berkunjung.'],
+    bromo: ['Jawa Timur', 'Menjelajah lautan pasir Bromo', 'Hamparan pasir di kawasan Bromo memberi pemandangan berbeda dari pegunungan pada umumnya. Pengunjung dapat menjelajah dengan berjalan atau kendaraan wisata yang tersedia.', 'Udara sebelum matahari terbit bisa sangat dingin. Gunakan pakaian hangat dan ikuti arahan petugas.'],
+    gwk: ['Bali', 'Garuda Wisnu Kencana', 'Kawasan Garuda Wisnu Kencana dikenal dengan patung besar dan ruang pertunjukan. Pengunjung dapat melihat karya seni sekaligus mengenal kisah budaya yang menginspirasinya.', 'Periksa jadwal acara sebelum datang agar bisa menyesuaikan waktu kunjungan.'],
+    komodo: ['Nusa Tenggara Timur', 'Komodo di habitat aslinya', 'Taman Nasional Komodo melindungi komodo dan lingkungan pulau-pulau di sekitarnya. Kunjungan dilakukan bersama pemandu agar pengunjung dapat mengamati satwa dengan aman.', 'Jaga jarak, jangan memberi makan satwa, dan ikuti instruksi pemandu.'],
+    karang: ['Papua Barat Daya', 'Kehidupan bawah laut Raja Ampat', 'Perairan Raja Ampat dikenal dengan gugusan pulau dan beragam kehidupan laut. Snorkeling memberi kesempatan melihat terumbu karang dari permukaan.', 'Jangan menyentuh atau menginjak karang agar ekosistemnya terjaga.'],
+    viewpoint: ['Papua Barat Daya', 'Gugusan pulau Raja Ampat', 'Dari viewpoint, pulau-pulau karst Raja Ampat terlihat membentuk gugusan di tengah laut. Pemandangan ini menjadi cara menikmati bentang alam kepulauan dari darat.', 'Gunakan alas kaki nyaman untuk jalur menuju titik pandang dan bawa kembali sampahmu.']
+  };
+  const modalArtikel = bootstrap && new bootstrap.Modal(ambil('#modalArtikel'));
+  document.addEventListener('click', (event) => {
+    const tombol = event.target.closest('[data-artikel]');
+    if (!tombol) return;
+    const cerita = artikelGaleri[tombol.dataset.artikel];
+    if (!cerita) return;
+    ambil('#lokasiArtikel').textContent = cerita[0];
+    ambil('#judulArtikel').textContent = cerita[1];
+    const foto = tombol.querySelector('img');
+    ambil('#fotoArtikel').src = foto.src;
+    ambil('#fotoArtikel').alt = cerita[1];
+    ambil('#teksArtikel').replaceChildren(...cerita.slice(2).map((teks) => {
+      const paragraf = document.createElement('p');
+      paragraf.textContent = teks;
+      return paragraf;
+    }));
+    modalArtikel?.show();
   });
 
   const modalPesanEl = ambil('#modalPesan');
@@ -198,11 +225,13 @@
     if (!paket) return;
 
     ringkasanPaket.replaceChildren();
+    const tempatPaket = document.createElement('span');
+    tempatPaket.append(buatIkon('pin'), paket.destination);
     const durasiPaket = document.createElement('span');
     durasiPaket.append(buatIkon('clock'), paket.duration);
     const hargaPaket = document.createElement('span');
     hargaPaket.append(buatIkon('tag'), `${paket.price} per orang`);
-    ringkasanPaket.append(durasiPaket, hargaPaket);
+    ringkasanPaket.append(tempatPaket, durasiPaket, hargaPaket);
 
     if (jumlahValid()) {
       const total = document.createElement('span');
@@ -254,17 +283,14 @@
     perbaruiPesanan();
     modalPesan?.show();
     const firstField = choice ? namaPesan : pilihPaket;
-    setTimeout(() => firstField.focus({ preventScroll: true }), kurangiAnimasi ? 0 : 450);
+    setTimeout(() => firstField.focus({ preventScroll: true }), kurangiAnimasi() ? 0 : 450);
   }
 
   document.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-booking-package], [data-booking-open]');
+    const button = event.target.closest('[data-booking-open]');
     if (!button) return;
 
-    const choice = button.dataset.bookingPackage
-      ? daftarPaket.find((paket) => paket.id === button.dataset.bookingPackage)
-      : null;
-    bukaPemesanan(choice);
+    bukaPemesanan();
   });
 
   ambil('#pesanDest').addEventListener('click', () => {
@@ -274,7 +300,7 @@
 
     if (modal) {
       // Bootstrap hanya menampilkan satu modal; tunggu detail tertutup sebelum membuka form.
-      modalEl.addEventListener('hidden.bootstrap.modal', () => bukaPemesanan(choice), { once: true });
+      modalEl.addEventListener('hidden.bs.modal', () => bukaPemesanan(choice), { once: true });
       modal.hide();
     } else {
       bukaPemesanan(choice);
@@ -375,6 +401,7 @@
     const rincianPesanan = document.createElement('dl');
     rincianPesanan.className = 'hasil-rincian';
     const dataRincian = [
+      ['Destinasi', paket.destination],
       ['Durasi', paket.duration],
       ['Jumlah peserta', `${hitungOrang()} orang`],
       ['Harga per orang', paket.price]
