@@ -140,6 +140,7 @@
     ambil('#lokasiDest').textContent = paketDipilih.destination;
     ambil('#judulDest').textContent = paketDipilih.name;
     ambil('#durasiDest').textContent = paketDipilih.duration;
+    ambil('#hargaDest').textContent = paketDipilih.price;
     ambil('#infoDest').textContent = paketDipilih.description;
 
     if (modal) modal.show();
